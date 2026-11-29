@@ -1,0 +1,47 @@
+name: Lab 5 - Validate FastAPI digit serving
+
+on:
+  push:
+    branches: [main]
+    paths: ['lab5/**', '.github/workflows/lab5.yml']
+  pull_request:
+    paths: ['lab5/**', '.github/workflows/lab5.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lab5-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: lab5
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11.14'
+          cache: pip
+          cache-dependency-path: lab5/requirements.txt
+      - run: python -m pip install -r requirements.txt
+      - run: python -m pip check
+      - run: python -m pytest -q --junitxml=test-results.xml
+      - run: python -m src.train
+      - run: python -m src.smoke
+      - name: Preserve test and evaluation reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lab5-fastapi-validation
+          path: |
+            lab5/test-results.xml
+            lab5/artifacts/*.json
+          if-no-files-found: warn
+          retention-days: 30

@@ -1,0 +1,11 @@
+fastapi==0.119.1
+pydantic==2.12.3
+uvicorn==0.38.0
+scikit-learn==1.7.2
+numpy==2.3.4
+scipy==1.16.2
+joblib==1.5.2
+httpx==0.28.1
+pytest==8.4.2
+# Compatible with Starlette's TestClient used by this FastAPI release.
+anyio==4.11.0
