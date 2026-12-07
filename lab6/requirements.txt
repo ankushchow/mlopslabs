@@ -1,0 +1,2 @@
+ml-metadata==1.21.0
+pytest==8.4.2
